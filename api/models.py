@@ -31,7 +31,7 @@ class OrderDetail(models.Model):
     quantity = models.IntegerField()
     price = models.FloatField(max_length=255)
     created_at = models.DateField(db_column='created_at', auto_now_add= True)
-    user = models.ForeignKey(User, models.DO_NOTHING,)
+    # user = models.ForeignKey(User, models.DO_NOTHING,)
 
     class Meta:
         managed = True
@@ -39,14 +39,56 @@ class OrderDetail(models.Model):
 
 
 class Orders(models.Model):
-    invoice = models.CharField(max_length=50, )
+
+    ORDER_TYPE = [
+        ('offline', 'Offline'),
+        ('online', 'Online'),
+    ]
+
+    invoice = models.CharField(max_length=50)
     total = models.IntegerField()
-    created_at = models.DateTimeField(db_column='created_at', auto_now_add= True)
-    user = models.ForeignKey(User, models.DO_NOTHING,)
+
+    order_type = models.CharField(
+        max_length=10,
+        choices=ORDER_TYPE,
+        default='offline'
+    )
+
+    # Kasir yang menangani transaksi POS
+    cashier = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name='cashier_orders',
+        null=True,
+        blank=True,
+        db_column='user_id'
+    )
+
+    # Customer yang melakukan pemesanan
+    customer = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name='customer_orders',
+        null=True,
+        blank=True
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=[
+            ('On Process', 'On Process'),
+            ('Need Pick-up', 'Need Pick-up'),
+            ('Done', 'Done'),
+        ],
+        default='On Process'
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         managed = True
         db_table = 'orders'
+
 
 
 class Product(models.Model):

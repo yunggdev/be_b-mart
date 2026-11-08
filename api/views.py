@@ -30,14 +30,46 @@ class productViewSets(viewsets.ModelViewSet):
     permission_classes = [permissions.AllowAny]
 
 class ordersViewSets(viewsets.ModelViewSet):
-    queryset = Orders.objects.all()
+    queryset = Orders.objects.all().order_by('-created_at')
     serializer_class = ordersSerializer
     permission_classes = [permissions.AllowAny]
+
+    def get_queryset(self):
+        queryset = Orders.objects.all().order_by('-created_at')
+        params = getattr(self.request, 'query_params', getattr(self.request, 'GET', {}))
+        order_type = params.get('order_type')
+        customer = params.get('customer') or params.get('customer_id')
+
+        if order_type:
+            queryset = queryset.filter(order_type=order_type)
+        if customer:
+            queryset = queryset.filter(customer_id=customer)
+        elif self.request.user.is_authenticated:
+            user_groups = list(self.request.user.groups.values_list('name', flat=True))
+            if 'CUSTOMER' in user_groups and 'CASHIER' not in user_groups and 'ADMIN' not in user_groups:
+                queryset = queryset.filter(customer=self.request.user)
+        return queryset
+
+    def perform_create(self, serializer):
+        if self.request.user.is_authenticated and not serializer.validated_data.get('customer'):
+            user_groups = list(self.request.user.groups.values_list('name', flat=True))
+            if 'CUSTOMER' in user_groups:
+                serializer.save(customer=self.request.user)
+                return
+        serializer.save()
+
+    def perform_update(self, serializer):
+        if self.request.user.is_authenticated and not serializer.validated_data.get('cashier'):
+            user_groups = list(self.request.user.groups.values_list('name', flat=True))
+            if any(role in user_groups for role in ['CASHIER', 'ADMIN']):
+                serializer.save(cashier=self.request.user)
+                return
+        serializer.save()
 
 class orderDetailViewSets(viewsets.ModelViewSet):
     queryset = OrderDetail.objects.all()
     serializer_class = orderDetailSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.AllowAny]
     
     # def get_queryset(self):
     #     return Orders.objects.filter(

@@ -50,6 +50,9 @@ class LoginSerializer(TokenObtainPairSerializer):
         # Tambahkan informasi role dan application ke response
         data["role"] = role
         data["application"] = application
+        data["user_id"] = user.id
+        data["username"] = user.username
+        data["email"] = user.email
 
         return data
 
@@ -118,16 +121,10 @@ class productSerializer(serializers.ModelSerializer):
         model = Product
         fields = '__all__'
 
-class ordersSerializer(serializers.ModelSerializer):
-    created_at = serializers.DateTimeField(format="%Y-%m-%d",read_only=True) #untuk merubah data datetime di model menjadi date saja 
-    class Meta:
-        model = Orders
-        fields = '__all__'
-        
 class orderDetailSerializer(serializers.ModelSerializer):
     product = productSerializer(read_only=True)
     product_detail = serializers.PrimaryKeyRelatedField(
-        queryset= Product.objects.all() ,source='product', write_only=True,
+        queryset=Product.objects.all(), source='product', write_only=True,
     )
     class Meta:
         model = OrderDetail
@@ -139,8 +136,22 @@ class orderDetailSerializer(serializers.ModelSerializer):
             'quantity',
             'price',
             'created_at',
-            'user'
         ]
+
+class ordersSerializer(serializers.ModelSerializer):
+    created_at = serializers.DateTimeField(format="%Y-%m-%d", read_only=True)
+    items = orderDetailSerializer(source='orderdetail_set', many=True, read_only=True)
+    user_id = serializers.PrimaryKeyRelatedField(
+        queryset=User.objects.all(), source='cashier', required=False, allow_null=True
+    )
+    customer_id = serializers.PrimaryKeyRelatedField(
+        queryset=User.objects.all(), source='customer', required=False, allow_null=True
+    )
+    customer_name = serializers.CharField(source='customer.username', read_only=True, default=None)
+
+    class Meta:
+        model = Orders
+        fields = '__all__'
 
 class closingSerializer(serializers.ModelSerializer):
     created_at = serializers.DateTimeField(format="%Y-%m-%d",read_only=True) #untuk merubah data datetime di model menjadi date saja 

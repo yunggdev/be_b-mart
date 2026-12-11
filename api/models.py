@@ -31,7 +31,7 @@ class OrderDetail(models.Model):
     quantity = models.IntegerField()
     price = models.FloatField(max_length=255)
     created_at = models.DateField(db_column='created_at', auto_now_add= True)
-    # user = models.ForeignKey(User, models.DO_NOTHING,)
+    user = models.ForeignKey(User, models.DO_NOTHING, blank=True, null=True)
 
     class Meta:
         managed = True
@@ -47,6 +47,8 @@ class Orders(models.Model):
 
     invoice = models.CharField(max_length=50)
     total = models.IntegerField()
+    voucher = models.FloatField(blank=True, null=True)
+    discount = models.FloatField(blank=True, null=True)
 
     order_type = models.CharField(
         max_length=10,

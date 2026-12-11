@@ -1,1 +1,1 @@
-web: gunicorn barokah_db.wsgi
+web: gunicorn barokah_db.wsgi:application

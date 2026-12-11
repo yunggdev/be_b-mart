@@ -11,6 +11,7 @@ class LoginSerializer(TokenObtainPairSerializer):
         data = super().validate(attrs)
 
         user = self.user
+        print(user.is_superuser)
 
         # Ambil application dari request
         application = self.context["request"].data.get("application")
@@ -51,6 +52,7 @@ class LoginSerializer(TokenObtainPairSerializer):
         data["role"] = role
         data["application"] = application
         data["user_id"] = user.id
+        data["is_superuser"] = user.is_superuser
         data["username"] = user.username
         data["email"] = user.email
 
@@ -134,6 +136,7 @@ class orderDetailSerializer(serializers.ModelSerializer):
             'product',
             'product_detail',
             'quantity',
+            'user',
             'price',
             'created_at',
         ]

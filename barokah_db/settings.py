@@ -29,7 +29,7 @@ if not SECRET_KEY:
     )
 
 DEBUG = os.getenv(
-    "DJANGO_DEBUG", "True"
+    "DJANGO_DEBUG", "False"
 ).strip().lower() in ("true", "1", "yes")
 
 ALLOWED_HOSTS = [
